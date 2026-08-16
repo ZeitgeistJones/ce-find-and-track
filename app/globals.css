@@ -392,3 +392,65 @@ footer p {
     transition: none !important;
   }
 }
+
+/* ---------- license picker ---------- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.picker button {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.picker button:hover {
+  border-color: var(--ink);
+}
+
+.picker button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.picker button:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+/* ---------- constraint warning ---------- */
+.constraint {
+  background: #fbf3e6;
+  border: 1px solid var(--short);
+  border-left-width: 4px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #6b4610;
+}
+
+.constraint p {
+  margin: 0 0 6px;
+}
+
+.constraint p:last-child {
+  margin-bottom: 0;
+}
+
+.tag.checked {
+  border-color: var(--stamp);
+  color: var(--stamp);
+}
+
+.ticks {
+  grid-auto-rows: 34px;
+}

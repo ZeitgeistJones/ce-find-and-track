@@ -1,65 +1,323 @@
 // ============================================================
-// COURSE DATA — this is the only file you need to edit regularly.
+// COURSE DATA — the only file you edit regularly.
 //
-//   id        stable string. Never reuse or renumber — your logged
-//             completions are keyed to it.
-//   category  'ethics' | 'cultural' | 'opioid' | 'general'
-//   hours     number, or null if the provider doesn't publish it
-//   price     0 for free, or a number. Use perHour: true if the
-//             price is a rate rather than a course total.
-//   checked   'YYYY-MM-DD' — the day YOU last opened the page and
-//             confirmed it. null means never checked.
-//   note      what you'd want to know before clicking.
-// ============================================================
+//   id                stable string. Never rename — completions key to it.
+//   category          'ethics' | 'cultural' | 'opioid' | 'general'
+//   hours             number, ONLY if the provider publishes it. Else null.
+//   hoursUnconfirmed  number, when another source says N hours but you
+//                     haven't seen the provider's own page say it. Shows as
+//                     "N hrs (unconfirmed)". Never counted toward totals.
+//   price             0 for free. perHour: true if it's a rate.
+//   approver          the body the provider names. NJ accepts NBCC, ACA,
+//                     APA, Am. Psychiatric Assn, NASW, AAMFT, CRCC, AMA,
+//                     ANA, NAADAC and others (N.J.A.C. 13:34-15.4).
+//   checked           'YYYY-MM-DD' you confirmed it. null = never checked.
+//
+// ------------------------------------------------------------
+// THE VA CATALOG IS THE BACKBONE OF THIS LIST.
+//
+// VA's National Center for PTSD publishes roughly 90 free CE courses at
+// ptsd.va.gov. Each course page states its own hour count and credit
+// bodies — typically "Credits: ANCC, APA, ASWB, ACCME, NBCC, Other Orgs"
+// and "Time to Complete: 1 hour". NBCC and APA are both on New Jersey's
+// accepted list, so these are the cheapest real hours available anywhere.
+//
+// Full catalog:
+// https://www.ptsd.va.gov/PTSD/professional/continuing_ed/all_offerings.asp
+//
+// Only a selection is listed below — enough to fill the mandatory
+// categories plus a starter set of general hours. Add more from the
+// catalog as you take them. Every VA course page shows Time to Complete
+// and Credits near the top; read those two lines before logging it.
+//
+// There is also a free LIVE webinar — the PTSD Consultation Program
+// Lecture Series, third Wednesday monthly, 2–3pm ET, with CE credit.
+// Live matters if you or a colleague hold a license with a
+// face-to-face minimum.
+// ------------------------------------------------------------
 
 export const COURSES = [
+  // ---------- mandatory categories first ----------
   {
     id: 'allceus-opioid',
     title: 'Opioid Use Prevention and Intervention',
     provider: 'AllCEUs',
-    url: 'https://www.allceus.com/',
+    url: 'https://www.allceus.com/free-ceus-for-lpc-lmhc-addictions-lcsw/',
     category: 'opioid',
     hours: 3,
     price: 0,
-    approver: 'NAADAC / NBCC',
+    approver: 'NAADAC (also FL, TX, CA boards)',
+    checked: '2026-08-15',
+    note: 'CONFIRMED: 3 CEUs, free, one time only. Still the only free option found that squarely covers the 1 mandatory opioid hour. Approval route is NAADAC, not NBCC — NJ lists NAADAC as accepted, but this is the one entry worth confirming with the board.',
+  },
+  {
+    id: 'va-ethics-sdm',
+    title: 'Ethical Considerations in Shared Decision-Making for PTSD Treatment',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/ethical_considerations_sdm.asp',
+    category: 'ethics',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
     checked: null,
-    note: 'Advertised as a free trial course, one time only. Covers the 1 mandatory opioid hour with 2 general left over — the highest-value free item here. Verify first.',
+    note: 'Free VA course, explicitly ethics-framed. Open the page and read Time to Complete and Credits before logging — both are stated at the top.',
   },
   {
     id: 'pct-hipaa',
-    title: 'HIPAA Security Compliance in Mental Health',
+    title: 'HIPAA Security Compliance in Mental Health, a Guided Reading',
     provider: 'Person Centered Tech',
     url: 'https://personcenteredtech.com/free-ce-hours/',
     category: 'ethics',
     hours: 1,
     price: 0,
     approver: 'NBCC ACEP 6582',
-    checked: null,
-    note: 'Listed as an ongoing free legal/ethical hour, not a limited promo.',
+    checked: '2026-08-15',
+    note: 'CONFIRMED: 1 legal-ethical CE credit hour, on-demand self-study, all reading. Free to newsletter subscribers — register and they email the link. Signup appears to include a second free course.',
   },
   {
     id: 'ce4less-ethics',
     title: 'Ethics and Boundary Issues',
     provider: 'CE4Less',
-    url: 'https://ce4less.com/free-ceus-for-mental-health-professionals/free-mental-health-counselor-ceu-courses/',
+    url: 'https://ce4less.com/free-ceus-for-mental-health-professionals/free-ethics-ceu-course/',
     category: 'ethics',
     hours: null,
+    hoursUnconfirmed: 5,
     price: 0,
-    approver: 'NBCC ACEP 6991',
-    checked: null,
-    note: "Page says 'full credit' without a number. Find the hour count before counting on it.",
+    approver: 'NBCC ACEP 6991 / APA / ASWB ACE / NAADAC',
+    checked: '2026-08-15',
+    note: 'CONFIRMED free with no subscription. The page still says only "full credit" — no number. Two outside listings put the same course at 5 CE units, which would clear the whole ethics requirement. Course codes rotate and one version is marked expired, so confirm the hour count at checkout.',
   },
   {
-    id: 'agents-bundle',
-    title: 'Free CEU bundle (5 hours advertised)',
-    provider: 'Agents of Change',
-    url: 'https://agentsofchangeprep.com/blog/how-to-find-free-nbcc-approved-ces-for-counselors-a-comprehensive-guide/',
-    category: 'general',
-    hours: 5,
+    id: 'va-culturally-responsive',
+    title: 'Culturally Responsive PTSD Care 101: The Role of Case Formulation',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/culturally_responsive_ptsd_care.asp',
+    category: 'cultural',
+    hours: null,
+    hoursUnconfirmed: 1,
     price: 0,
-    approver: 'NBCC / ASWB ACE',
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
     checked: null,
-    note: 'Advertised as 5 free CEUs on signup. Topics and per-course hours unconfirmed.',
+    note: 'Free VA course. Squarely social and cultural competence.',
+  },
+  {
+    id: 'va-cpt-diverse',
+    title: 'Cognitive Processing Therapy for Diverse Populations',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/cpt_diverse_populations.asp',
+    category: 'cultural',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
+    checked: null,
+    note: 'Free VA course. Counts toward the 3 cultural hours.',
+  },
+  {
+    id: 'va-latinx',
+    title: 'Cultural Considerations for Trauma-Focused Treatment With Latinx Patients',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/cultural_considerations_latinx.asp',
+    category: 'cultural',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
+    checked: null,
+    note: 'Free VA course. Third of the three cultural hours if you take all three.',
+  },
+  {
+    id: 'va-native-american-history',
+    title: 'Understanding Native American History as a Foundation of Culturally Aware PTSD Treatment',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/understand_native_american_history.asp',
+    category: 'cultural',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
+    checked: null,
+    note: 'Free VA course. Spare cultural hour if one of the others does not fit.',
+  },
+
+  // ---------- VA general hours, verified page-level ----------
+  {
+    id: 'va-ptsd-assessment-faq',
+    title: 'PTSD Assessment: Frequently Asked Questions',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/ptsd_assessment_faq.asp',
+    category: 'general',
+    hours: 1,
+    price: 0,
+    approver: 'ANCC, APA, ASWB, ACCME, NBCC (stated on course page)',
+    checked: '2026-08-15',
+    note: 'CONFIRMED directly on the VA page: Time to Complete 1 hour, Credits include NBCC and APA, free. This is the template — every VA course page states both lines in the same place.',
+  },
+  {
+    id: 'va-pe-cpt-moral-injury',
+    title: 'Addressing PTSD and Moral Injury through PE and CPT',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/ptsd_pe_and_cpt.asp',
+    category: 'general',
+    hours: 1,
+    price: 0,
+    approver: 'APA, ASWB, NBCC (per course page)',
+    checked: '2026-08-16',
+    note: 'Free, 1 hour.',
+  },
+  {
+    id: 'va-primary-care',
+    title: 'Treating PTSD in Primary Care',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/tx_ptsd_primary_care.asp',
+    category: 'general',
+    hours: 1,
+    price: 0,
+    approver: 'APA, ASWB, NBCC (per course page)',
+    checked: '2026-08-16',
+    note: 'Free, 1 hour.',
+  },
+  {
+    id: 'va-wet-science',
+    title: 'State of the Science for Written Exposure Therapy',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/WET_state_science.asp',
+    category: 'general',
+    hours: 1,
+    price: 0,
+    approver: 'APA, ASWB, NBCC (per course page)',
+    checked: '2026-08-16',
+    note: 'Free, 1 hour.',
+  },
+  {
+    id: 'va-end-of-life',
+    title: 'Providing PTSD Care at End of Life',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/care_end_of_life.asp',
+    category: 'general',
+    hours: 1,
+    price: 0,
+    approver: 'APA, ASWB, NBCC (per course page)',
+    checked: '2026-08-16',
+    note: 'Free, 1 hour.',
+  },
+  {
+    id: 'va-burnout',
+    title: 'Provider Strategies for Coping with Burnout and Secondary Traumatic Stress',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/provider_burnout_strategies.asp',
+    category: 'general',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
+    checked: null,
+    note: 'Free VA course. Relevant to outpatient group practice work.',
+  },
+  {
+    id: 'va-telehealth-modality',
+    title: 'The Nuts & Bolts of Providing PTSD Treatment Over Telehealth',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/ptsd_tx_telehealth_modality.asp',
+    category: 'general',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (per course page)',
+    checked: null,
+    note: 'Free VA course on telehealth clinical considerations.',
+  },
+  {
+    id: 'va-lecture-series',
+    title: 'PTSD Consultation Program Lecture Series (live monthly webinar)',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/professional/continuing_ed/consult_lecture_series.asp',
+    category: 'general',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC, APA, ASWB (per program page)',
+    checked: null,
+    note: 'FREE AND LIVE — third Wednesday of each month, 2–3pm ET, with CE credit. The only free synchronous option found. Matters for any license with a face-to-face minimum, and it recurs, so it is worth a standing calendar hold.',
+  },
+  {
+    id: 'va-catalog',
+    title: 'Full catalog — roughly 90 free courses',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/PTSD/professional/continuing_ed/all_offerings.asp',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'NBCC, APA, ASWB, ANCC (stated per course)',
+    checked: '2026-08-16',
+    note: 'CONFIRMED: the full course list, organized by topic — assessment, specific treatments, co-occurring conditions, suicidality, working with veterans, specific populations, trauma-informed care, disaster response. Each course page states its own hours and credits. This is the single most useful link in the file. Credit is claimed through VA TRAIN.',
+  },
+
+  // ---------- paid fallbacks ----------
+  {
+    id: 'freestate-catalog',
+    title: 'Full catalog — pay per hour or annual',
+    provider: 'Free State Social Work',
+    url: 'https://www.freestatesocialwork.com/',
+    category: 'general',
+    hours: null,
+    price: 74.99,
+    approver: 'NBCC ACEP 6605 / ASWB ACE 1235',
+    checked: '2026-08-15',
+    note: 'CONFIRMED: $5.99 per credit hour, or $74.99 for a year unlimited. Has an opioids category. Only worth buying if the free routes fall short.',
+  },
+  {
+    id: 'quantum-catalog',
+    title: 'Behavioral health catalog',
+    provider: 'Quantum Units Education',
+    url: 'https://www.quantumunitsed.com/online-ceus/courses-offered-for-nbcc-credit.php',
+    category: 'general',
+    hours: null,
+    price: 74.95,
+    approver: 'NBCC ACEP 6264',
+    checked: '2026-08-15',
+    note: 'CONFIRMED: $74.95 unlimited. Every course in the public catalog shows its hour count with no login — the best-documented paid catalog found.',
+  },
+  {
+    id: 'quantum-older-adults',
+    title: 'Older Adults Living With Serious Mental Illness',
+    provider: 'Quantum Units Education',
+    url: 'https://www.quantumunitsed.com/online-ceus/courses-offered-for-nbcc-credit/older-adults-living-with-serious-mental-illness.php',
+    category: 'general',
+    hours: null,
+    hoursUnconfirmed: 1,
+    price: 0,
+    approver: 'NBCC ACEP 6264',
+    checked: null,
+    note: 'Reported as a free 1.00-hour course inside the public NBCC catalog. Check the price on the listing before counting it.',
+  },
+  {
+    id: 'continuingedcourses',
+    title: 'Full catalog — read free, pay for the certificate',
+    provider: 'ContinuingEdCourses.Net',
+    url: 'https://continuingedcourses.net/approvals/',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'NBCC ACEP 6323 / ASWB ACE 1107',
+    checked: '2026-08-15',
+    note: 'APPROVER CONFIRMED on their own approvals page. Reportedly you can read any course without registering and pay only after passing the test — free to evaluate, not free to earn credit.',
+  },
+
+  // ---------- signup-gated, still unverified ----------
+  {
+    id: 'agents-bundle',
+    title: 'Free ethics CEs (3 hours advertised)',
+    provider: 'Agents of Change',
+    url: 'https://agentsofchangeprep.com/continuing-education/free-continuing-education/',
+    category: 'ethics',
+    hours: null,
+    hoursUnconfirmed: 3,
+    price: 0,
+    approver: 'NBCC ACEP 7620 / ASWB ACE 1919',
+    checked: null,
+    note: 'Advertises 3 free ethics CEs plus a 1.5-hour course, but the content sits behind an email wall. Needs a human with an inbox.',
   },
   {
     id: 'continued-free',
@@ -71,7 +329,7 @@ export const COURSES = [
     price: 0,
     approver: 'NBCC ACEP 7484',
     checked: null,
-    note: 'One free course advertised; hours and topic not published on the landing page.',
+    note: 'One free course advertised; which course and how many hours is not published. Behind a signup.',
   },
   {
     id: 'aatbs-free',
@@ -83,7 +341,7 @@ export const COURSES = [
     price: 0,
     approver: 'NBCC',
     checked: null,
-    note: 'Requires going through checkout at $0 to see what it actually is.',
+    note: 'Requires a $0 checkout to see what it is. Cannot be verified from outside.',
   },
   {
     id: 'tci-free',
@@ -95,44 +353,18 @@ export const COURSES = [
     price: 0,
     approver: 'NBCC ACEP 6693',
     checked: null,
-    note: 'Rotating free items. Worth re-checking monthly.',
+    note: 'Rotating carousel items with no named approval body on the individual course page. Low priority now that the VA catalog exists.',
   },
   {
-    id: 'va-ptsd',
-    title: 'PTSD and trauma CE catalog',
-    provider: 'VA National Center for PTSD',
-    url: 'https://www.ptsd.va.gov/professional/continuing_ed/continuing_education_credit.asp',
+    id: 'naadac-webinars',
+    title: 'Free webinar series',
+    provider: 'NAADAC',
+    url: 'https://www.naadac.org/webinars',
     category: 'general',
     hours: null,
     price: 0,
-    approver: 'Varies by course — check each',
+    approver: 'NAADAC',
     checked: null,
-    note: 'Free by policy, but credit type differs per course. Best free source for real clinical content.',
-  },
-  {
-    id: 'freestate-catalog',
-    title: 'Full catalog — pay per hour',
-    provider: 'Free State Social Work',
-    url: 'https://www.freestatesocialwork.com/',
-    category: 'general',
-    hours: null,
-    price: 5.99,
-    perHour: true,
-    approver: 'NBCC ACEP 6605',
-    checked: null,
-    note: 'Cheapest per-hour floor found. Your fallback for whatever the free options do not cover.',
-  },
-  {
-    id: 'quantum-catalog',
-    title: 'Behavioral health catalog',
-    provider: 'Quantum Units Education',
-    url: 'https://www.quantumunitsed.com/online-ceus/courses-offered-for-nbcc-credit.php',
-    category: 'general',
-    hours: null,
-    price: 5,
-    perHour: true,
-    approver: 'NBCC ACEP 6264',
-    checked: null,
-    note: 'Roughly $5/hour; ethics, cultural and substance-use topics in one catalog.',
+    note: 'TRAP: free to watch, but claiming the CE certificate reportedly requires membership or payment. Listed so you do not chase it twice.',
   },
 ];
