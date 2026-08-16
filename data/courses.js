@@ -1,0 +1,138 @@
+// ============================================================
+// COURSE DATA — this is the only file you need to edit regularly.
+//
+//   id        stable string. Never reuse or renumber — your logged
+//             completions are keyed to it.
+//   category  'ethics' | 'cultural' | 'opioid' | 'general'
+//   hours     number, or null if the provider doesn't publish it
+//   price     0 for free, or a number. Use perHour: true if the
+//             price is a rate rather than a course total.
+//   checked   'YYYY-MM-DD' — the day YOU last opened the page and
+//             confirmed it. null means never checked.
+//   note      what you'd want to know before clicking.
+// ============================================================
+
+export const COURSES = [
+  {
+    id: 'allceus-opioid',
+    title: 'Opioid Use Prevention and Intervention',
+    provider: 'AllCEUs',
+    url: 'https://www.allceus.com/',
+    category: 'opioid',
+    hours: 3,
+    price: 0,
+    approver: 'NAADAC / NBCC',
+    checked: null,
+    note: 'Advertised as a free trial course, one time only. Covers the 1 mandatory opioid hour with 2 general left over — the highest-value free item here. Verify first.',
+  },
+  {
+    id: 'pct-hipaa',
+    title: 'HIPAA Security Compliance in Mental Health',
+    provider: 'Person Centered Tech',
+    url: 'https://personcenteredtech.com/free-ce-hours/',
+    category: 'ethics',
+    hours: 1,
+    price: 0,
+    approver: 'NBCC ACEP 6582',
+    checked: null,
+    note: 'Listed as an ongoing free legal/ethical hour, not a limited promo.',
+  },
+  {
+    id: 'ce4less-ethics',
+    title: 'Ethics and Boundary Issues',
+    provider: 'CE4Less',
+    url: 'https://ce4less.com/free-ceus-for-mental-health-professionals/free-mental-health-counselor-ceu-courses/',
+    category: 'ethics',
+    hours: null,
+    price: 0,
+    approver: 'NBCC ACEP 6991',
+    checked: null,
+    note: "Page says 'full credit' without a number. Find the hour count before counting on it.",
+  },
+  {
+    id: 'agents-bundle',
+    title: 'Free CEU bundle (5 hours advertised)',
+    provider: 'Agents of Change',
+    url: 'https://agentsofchangeprep.com/blog/how-to-find-free-nbcc-approved-ces-for-counselors-a-comprehensive-guide/',
+    category: 'general',
+    hours: 5,
+    price: 0,
+    approver: 'NBCC / ASWB ACE',
+    checked: null,
+    note: 'Advertised as 5 free CEUs on signup. Topics and per-course hours unconfirmed.',
+  },
+  {
+    id: 'continued-free',
+    title: 'Free course (1 per account)',
+    provider: 'Continued Counseling',
+    url: 'https://www.continued.com/counseling/',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'NBCC ACEP 7484',
+    checked: null,
+    note: 'One free course advertised; hours and topic not published on the landing page.',
+  },
+  {
+    id: 'aatbs-free',
+    title: 'Free course after checkout',
+    provider: 'AATBS',
+    url: 'https://www.aatbs.com/free-ce-courses',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'NBCC',
+    checked: null,
+    note: 'Requires going through checkout at $0 to see what it actually is.',
+  },
+  {
+    id: 'tci-free',
+    title: 'Free registration items',
+    provider: 'Telehealth Certification Institute',
+    url: 'https://www.telementalhealthtraining.com/',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'NBCC ACEP 6693',
+    checked: null,
+    note: 'Rotating free items. Worth re-checking monthly.',
+  },
+  {
+    id: 'va-ptsd',
+    title: 'PTSD and trauma CE catalog',
+    provider: 'VA National Center for PTSD',
+    url: 'https://www.ptsd.va.gov/professional/continuing_ed/continuing_education_credit.asp',
+    category: 'general',
+    hours: null,
+    price: 0,
+    approver: 'Varies by course — check each',
+    checked: null,
+    note: 'Free by policy, but credit type differs per course. Best free source for real clinical content.',
+  },
+  {
+    id: 'freestate-catalog',
+    title: 'Full catalog — pay per hour',
+    provider: 'Free State Social Work',
+    url: 'https://www.freestatesocialwork.com/',
+    category: 'general',
+    hours: null,
+    price: 5.99,
+    perHour: true,
+    approver: 'NBCC ACEP 6605',
+    checked: null,
+    note: 'Cheapest per-hour floor found. Your fallback for whatever the free options do not cover.',
+  },
+  {
+    id: 'quantum-catalog',
+    title: 'Behavioral health catalog',
+    provider: 'Quantum Units Education',
+    url: 'https://www.quantumunitsed.com/online-ceus/courses-offered-for-nbcc-credit.php',
+    category: 'general',
+    hours: null,
+    price: 5,
+    perHour: true,
+    approver: 'NBCC ACEP 6264',
+    checked: null,
+    note: 'Roughly $5/hour; ethics, cultural and substance-use topics in one catalog.',
+  },
+];
