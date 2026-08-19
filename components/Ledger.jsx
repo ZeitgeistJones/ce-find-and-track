@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { COURSES } from '../data/courses';
 import {
   LICENSES,
-  CYCLE,
   DEFAULT_LICENSE,
   CATEGORY_LABELS,
+  getCycle,
 } from '../data/licenses';
 
 const STORAGE_KEY = 'ce-ledger-v2';
@@ -42,6 +42,13 @@ function writeStore(state) {
   }
 }
 
+function deadlineCopy(daysLeft) {
+  if (daysLeft > 1) return `${daysLeft} days left`;
+  if (daysLeft === 1) return '1 day left';
+  if (daysLeft === 0) return 'Due today';
+  return 'Passed';
+}
+
 export default function Ledger() {
   const [license, setLicense] = useState(DEFAULT_LICENSE);
   const [done, setDone] = useState({});
@@ -71,32 +78,39 @@ export default function Ledger() {
   }
 
   const req = LICENSES[license];
+  const cycle = getCycle(license);
   const { totalHours, categories, constraints, rules } = req;
-  const generalRequired =
-    totalHours - Object.values(categories).reduce((a, b) => a + b, 0);
+  const generalRequired = Math.max(
+    0,
+    totalHours - Object.values(categories).reduce((a, b) => a + b, 0)
+  );
 
-  // ---- tally logged hours ----
+  // ---- tally logged hours (unconfirmed / unpublished hours never count) ----
   const tally = { ethics: 0, cultural: 0, opioid: 0, general: 0, total: 0 };
   COURSES.forEach((c) => {
     if (!done[c.id]) return;
-    const h = c.hours || 0;
+    const h = typeof c.hours === 'number' ? c.hours : 0;
+    if (!h) return;
     tally[c.category] += h;
     tally.total += h;
   });
+
+  // Extra hours in a mandatory topic still count toward the remaining 31/21.
+  const capped = {
+    eth: Math.min(tally.ethics, categories.ethics),
+    cul: Math.min(tally.cultural, categories.cultural),
+    opi: Math.min(tally.opioid, categories.opioid),
+  };
+  const remainderHave = Math.max(0, tally.total - capped.eth - capped.cul - capped.opi);
 
   // ---- build the tick marks ----
   const plan = [
     ...Array(categories.ethics).fill('eth'),
     ...Array(categories.cultural).fill('cul'),
     ...Array(categories.opioid).fill('opi'),
-    ...Array(Math.max(0, generalRequired)).fill('gen'),
+    ...Array(generalRequired).fill('gen'),
   ];
-  const capped = {
-    eth: Math.min(tally.ethics, categories.ethics),
-    cul: Math.min(tally.cultural, categories.cultural),
-    opi: Math.min(tally.opioid, categories.opioid),
-  };
-  let generalPool = tally.total - capped.eth - capped.cul - capped.opi;
+  let generalPool = remainderHave;
   const used = { eth: 0, cul: 0, opi: 0 };
   const ticks = plan.map((kind) => {
     let on = false;
@@ -112,15 +126,18 @@ export default function Ledger() {
     return { kind, on };
   });
 
-  const days = Math.ceil(
-    (new Date(CYCLE.deadline + 'T23:59:59') - new Date()) / 86400000
-  );
-
+  const surplusIntoRemaining = remainderHave - tally.general;
   const catRows = [
     { key: 'ethics', have: tally.ethics, need: categories.ethics },
     { key: 'cultural', have: tally.cultural, need: categories.cultural },
     { key: 'opioid', have: tally.opioid, need: categories.opioid },
-    { key: 'general', have: tally.general, need: generalRequired },
+    {
+      key: 'general',
+      label: 'Remaining',
+      have: remainderHave,
+      need: generalRequired,
+      surplus: surplusIntoRemaining > 0 ? surplusIntoRemaining : 0,
+    },
   ];
 
   const visible = COURSES.filter((c) => {
@@ -130,6 +147,7 @@ export default function Ledger() {
   }).sort((a, b) => a.price - b.price || (b.hours || 0) - (a.hours || 0));
 
   const logged = ready ? tally.total : 0;
+  const toGo = Math.max(0, totalHours - logged);
 
   return (
     <div className="wrap">
@@ -143,6 +161,7 @@ export default function Ledger() {
           {Object.entries(LICENSES).map(([key, l]) => (
             <button
               key={key}
+              type="button"
               onClick={() => pickLicense(key)}
               aria-pressed={license === key}
             >
@@ -156,10 +175,10 @@ export default function Ledger() {
             License <b>{req.label}</b>
           </span>
           <span>
-            Cycle <b>{CYCLE.label}</b>
+            Cycle <b>{cycle.label}</b>
           </span>
           <span>
-            Deadline <b>{days > 0 ? `${days} days left` : 'Passed'}</b>
+            Deadline <b>{deadlineCopy(cycle.daysLeft)}</b>
           </span>
         </div>
       </header>
@@ -178,10 +197,10 @@ export default function Ledger() {
         <div className="ledger-head">
           <h2>{totalHours} required hours</h2>
           <p className="count">
-            <b>{logged}</b> logged &middot; {Math.max(0, totalHours - logged)} to go
+            <b>{logged}</b> logged &middot; {toGo} to go
           </p>
         </div>
-        <div className="ticks">
+        <div className="ticks" aria-hidden="true">
           {ticks.map((t, i) => (
             <div key={i} className={`tick ${t.kind}${ready && t.on ? ' done' : ''}`} />
           ))}
@@ -200,8 +219,8 @@ export default function Ledger() {
             Opioid — {categories.opioid}
           </span>
           <span>
-            <i className="swatch" style={{ background: '#E2E7EB' }} />
-            General — {generalRequired}
+            <i className="swatch" style={{ background: '#0F6B4F' }} />
+            Remaining — {generalRequired}
           </span>
         </div>
       </section>
@@ -210,16 +229,22 @@ export default function Ledger() {
         {catRows.map((r) => {
           const met = r.have >= r.need;
           const gap = Math.max(0, r.need - r.have);
+          let note;
+          if (met && r.surplus) {
+            note = `Met · ${r.surplus} surplus from other topics`;
+          } else if (met) {
+            note = 'Requirement met';
+          } else {
+            note = `${gap} hour${gap === 1 ? '' : 's'} short`;
+          }
           return (
             <div key={r.key} className={`cat ${met ? 'met' : 'gap'}`}>
-              <div className="cat-name">{CATEGORY_LABELS[r.key]}</div>
+              <div className="cat-name">{r.label || CATEGORY_LABELS[r.key]}</div>
               <div className="cat-num">
                 {r.have}
                 <span> / {r.need}</span>
               </div>
-              <div className="cat-note">
-                {met ? 'Requirement met' : `${gap} hour${gap === 1 ? '' : 's'} short`}
-              </div>
+              <div className="cat-note">{note}</div>
             </div>
           );
         })}
@@ -230,12 +255,18 @@ export default function Ledger() {
         Every provider below claims approval from a body New Jersey accepts.
         Anything marked <em>never checked</em> has not been confirmed by a human
         &mdash; open it, verify the price and hours yourself, then put the date
-        in the <code>checked</code> field.
+        in the <code>checked</code> field. Checking a box only counts hours the
+        provider actually published.
       </p>
 
       <div className="filters">
         {FILTERS.map(([key, label]) => (
-          <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilter(key)}
+            aria-pressed={filter === key}
+          >
             {label}
           </button>
         ))}
@@ -252,14 +283,22 @@ export default function Ledger() {
         {visible.map((c) => {
           const isDone = Boolean(done[c.id]);
           const catClass = c.category === 'general' ? '' : `cat-${SHORT[c.category]}`;
+          const trackable = c.trackable !== false;
+          const counts = typeof c.hours === 'number' && c.hours > 0;
           return (
             <div key={c.id} className={`course${isDone ? ' logged' : ''}`}>
-              <input
-                type="checkbox"
-                checked={isDone}
-                onChange={() => toggle(c.id)}
-                aria-label={`Mark ${c.title} complete`}
-              />
+              {trackable ? (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={isDone}
+                    onChange={() => toggle(c.id)}
+                    aria-label={`Mark ${c.title} complete`}
+                  />
+                </label>
+              ) : (
+                <span className="check check-spacer" aria-hidden="true" />
+              )}
               <div className="course-body">
                 <div className="course-title">
                   <a href={c.url} target="_blank" rel="noopener noreferrer">
@@ -280,7 +319,9 @@ export default function Ledger() {
                       ? `${c.hours} hr${c.hours === 1 ? '' : 's'}`
                       : c.hoursUnconfirmed
                         ? `${c.hoursUnconfirmed} hrs (unconfirmed)`
-                        : 'hours not published'}
+                        : trackable
+                          ? 'hours not published'
+                          : 'catalog — not a course'}
                   </span>
                   <span className={`tag ${catClass}`}>{CATEGORY_LABELS[c.category]}</span>
                   <span className={`tag${c.checked ? ' checked' : ' unknown'}`}>
@@ -288,6 +329,12 @@ export default function Ledger() {
                   </span>
                 </div>
                 {c.note && <div className="verify">{c.note}</div>}
+                {isDone && !counts && trackable && (
+                  <div className="verify">
+                    Marked done, but 0 hours counted — the provider has not
+                    published an hour number we can use.
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -300,7 +347,7 @@ export default function Ledger() {
         ))}
         <p>
           Personal planning tool, not compliance advice. Requirements were
-          assembled from secondary sources and can change. Confirm yours with
+          assembled from the cited regulations and can change. Confirm yours with
           your board before you enroll in anything.
         </p>
       </footer>

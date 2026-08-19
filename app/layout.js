@@ -1,8 +1,14 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'CE Ledger — NJ LAC',
-  description: 'Contact hour tracker for New Jersey counselor licensure renewal.',
+  title: 'CE Ledger — New Jersey',
+  description: 'Contact hour tracker for New Jersey LPC/LAC, LCSW, LSW, and LMFT renewal.',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {
