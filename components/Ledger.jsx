@@ -103,25 +103,33 @@ export default function Ledger() {
   };
   const remainderHave = Math.max(0, tally.total - capped.eth - capped.cul - capped.opi);
 
-  // ---- build the tick marks ----
+  // ---- build the tick marks (one tick = one whole hour) ----
   const plan = [
     ...Array(categories.ethics).fill('eth'),
     ...Array(categories.cultural).fill('cul'),
     ...Array(categories.opioid).fill('opi'),
     ...Array(generalRequired).fill('gen'),
   ];
+  let ethPool = capped.eth;
+  let culPool = capped.cul;
+  let opiPool = capped.opi;
   let generalPool = remainderHave;
-  const used = { eth: 0, cul: 0, opi: 0 };
   const ticks = plan.map((kind) => {
     let on = false;
     if (kind === 'gen') {
-      if (generalPool > 0) {
+      if (generalPool >= 1) {
         on = true;
         generalPool -= 1;
       }
-    } else if (used[kind] < capped[kind]) {
+    } else if (kind === 'eth' && ethPool >= 1) {
       on = true;
-      used[kind] += 1;
+      ethPool -= 1;
+    } else if (kind === 'cul' && culPool >= 1) {
+      on = true;
+      culPool -= 1;
+    } else if (kind === 'opi' && opiPool >= 1) {
+      on = true;
+      opiPool -= 1;
     }
     return { kind, on };
   });
@@ -144,7 +152,12 @@ export default function Ledger() {
     if (filter === 'all') return true;
     if (filter === 'free') return c.price === 0;
     return c.category === filter;
-  }).sort((a, b) => a.price - b.price || (b.hours || 0) - (a.hours || 0));
+  }).sort(
+    (a, b) =>
+      (typeof a.price === 'number' ? a.price : 9999) -
+        (typeof b.price === 'number' ? b.price : 9999) ||
+      (b.hours || 0) - (a.hours || 0)
+  );
 
   const logged = ready ? tally.total : 0;
   const toGo = Math.max(0, totalHours - logged);
@@ -312,7 +325,9 @@ export default function Ledger() {
                   <span className={`tag${c.price === 0 ? ' price-free' : ''}`}>
                     {c.price === 0
                       ? 'Free'
-                      : `$${c.price.toFixed(2)}${c.perHour ? '/hr' : ''}`}
+                      : typeof c.price === 'number'
+                        ? `$${c.price.toFixed(2)}${c.perHour ? '/hr' : ''}`
+                        : 'price not published'}
                   </span>
                   <span className={`tag${c.hours ? '' : ' unknown'}`}>
                     {c.hours
